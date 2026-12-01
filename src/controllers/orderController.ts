@@ -413,8 +413,7 @@ export const createOrder = async (
             "PENDING",
             "PROCESSING",
             "SHIPPED", 
-            "COMPLETED",
-            "CANCELLED",
+            "COMPLETED"
           ];
 
           if (!allowedStatuses.includes(status)) {
@@ -443,6 +442,15 @@ export const createOrder = async (
               error: "Você não pode alterar este pedido",
             });
           }
+
+          if (
+        ["PROCESSING", "SHIPPED", "COMPLETED"].includes(status) &&
+        order.paymentStatus !== "APPROVED"
+      ) {
+        return res.status(400).json({
+          error: "Não é possível avançar o pedido sem a confirmação do pagamento",
+        });
+      }
 
           const updatedOrder = await prisma.order.update({
         where: {
@@ -590,6 +598,8 @@ export const cancelOrder = async (
           id,
           userId,
           status: "PENDING",
+          paymentStatus: "PENDING",
+
         },
         data: {
           status: "CANCELLED",
@@ -599,6 +609,8 @@ export const cancelOrder = async (
       if (updated.count === 0) {
         throw new Error("PEDIDO_NAO_CANCELAVEL");
       }
+
+      console.log("CANCELAMENTO MANUAL CONFIRMADO:", updated.count);
 
       for (const item of order.items) {
         console.log("DEVOLVENDO ESTOQUE:", {

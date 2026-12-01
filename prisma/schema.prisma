@@ -11,6 +11,7 @@ model User {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
+  cpf String? @unique
   password  String
   createdAt DateTime @default(now())
   role      String   @default("USER")
@@ -45,6 +46,7 @@ model Product {
   createdAt   DateTime         @default(now())
   category    String?
   subcategory String?
+  audience    String?
   storeId     String
   orderItems  OrderItem[]
   store       Store            @relation(fields: [storeId], references: [id])
@@ -92,10 +94,12 @@ model Order {
   returnReason       String?
   returnRequestedAt  DateTime?
   returnStatus       String?
+  paymentStatus String @default("PENDING")
 
   store     Store       @relation(fields: [storeId], references: [id])
   user      User        @relation(fields: [userId], references: [id])
   items     OrderItem[]
+  payments Payment[]
 
   returnRequests ReturnRequest[]
 }
@@ -173,4 +177,23 @@ model MercadoPagoOAuthState {
   createdAt DateTime @default(now())
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  orderId       String
+  mpPaymentId   String?  @unique
+  amount        Float
+  status        String   @default("PENDING")
+  paymentMethod String?
+  idempotencyKey String? @unique
+  pixQrCode       String?
+  pixQrCodeBase64 String?
+  pixTicketUrl    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

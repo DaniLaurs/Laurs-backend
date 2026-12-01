@@ -8,6 +8,7 @@ export async function cancelExpiredOrders() {
     const expiredOrders = await prisma.order.findMany({
       where: {
         status: "PENDING",
+        paymentStatus: "PENDING",
         expiresAt: {
           lte: now,
         },
@@ -24,6 +25,7 @@ export async function cancelExpiredOrders() {
           where: {
             id: order.id,
             status: "PENDING",
+            paymentStatus: "PENDING",
             expiresAt: {
               lte: new Date(),
             },

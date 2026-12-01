@@ -27,8 +27,7 @@ router.get(
 // DECISÃO DO VENDEDOR
 // =======================
 
-console.log("authMiddleware:", typeof authMiddleware);
-console.log("decideReturnRequest:", typeof decideReturnRequest);
+
 
 
 router.put(

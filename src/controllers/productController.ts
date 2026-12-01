@@ -19,7 +19,7 @@ export const createProduct = async (req: Request, res: Response) => {
     console.log("BODY COMPLETO:", req.body);
 console.log("VARIANTS RAW:", req.body.variants);
 
-    const { name, description, price, category,subcategory, variants, stock } = req.body;
+    const { name, description, price, category, subcategory, audience, variants, stock } = req.body;
 
     console.log("REQ.BODY:", req.body);
 console.log("VARIANTS:", variants);
@@ -40,6 +40,7 @@ console.log("VARIANTS:", variants);
         description,
         category,
         subcategory,
+        audience: audience || null,
         price: Number(price),
         stock: Number(stock ?? 0),
         store: {
@@ -125,6 +126,7 @@ export const updateProduct = async (req: Request, res: Response) => {
       description,
       category,
       subcategory,
+      audience,
       price,
       variants,
       removedImages,
@@ -190,6 +192,8 @@ export const updateProduct = async (req: Request, res: Response) => {
         description,
         price: Number(price),
         category,
+        subcategory,
+        audience: audience || null,
       
       },
     });
@@ -408,6 +412,12 @@ export const getPublicProducts = async (
               },
               {
                 subcategory: {
+                  contains: String(search),
+                  mode: "insensitive",
+                },
+              },
+              {
+                audience: {
                   contains: String(search),
                   mode: "insensitive",
                 },
