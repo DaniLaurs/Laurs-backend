@@ -110,6 +110,9 @@ export const mercadoPagoWebhook = async (
   res: Response
 ) => {
   try {
+
+    console.log("WEBHOOK RECEBIDO NA LAURS");
+    
     const xSignature = req.get("x-signature");
     const xRequestId = req.get("x-request-id");
     const dataId = req.query["data.id"];
