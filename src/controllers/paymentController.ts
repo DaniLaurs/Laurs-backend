@@ -112,7 +112,7 @@ export const mercadoPagoWebhook = async (
   try {
 
     console.log("WEBHOOK RECEBIDO NA LAURS");
-    
+
     const xSignature = req.get("x-signature");
     const xRequestId = req.get("x-request-id");
     const dataId = req.query["data.id"];
@@ -134,6 +134,8 @@ export const mercadoPagoWebhook = async (
       xRequestId,
       dataId
     );
+    
+console.log("Resultado da validação da assinatura:", isValid);
 
     if (!isValid) {
       return res.status(401).json({
