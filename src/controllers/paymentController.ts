@@ -134,7 +134,7 @@ export const mercadoPagoWebhook = async (
       xRequestId,
       dataId
     );
-    
+
 console.log("Resultado da validação da assinatura:", isValid);
 
     if (!isValid) {
@@ -749,6 +749,42 @@ return res.status(201).json({
 
     return res.status(500).json({
       message: "Erro ao criar pagamento.",
+    });
+  }
+};
+
+export const getMercadoPagoStatus = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = (req as any).userId;
+
+    const store = await prisma.store.findUnique({
+      where: { ownerId: userId },
+      select: { id: true },
+    });
+
+    if (!store) {
+      return res.status(200).json({
+        connected: false,
+      });
+    }
+
+    const connection =
+      await prisma.mercadoPagoConnection.findUnique({
+        where: { storeId: store.id },
+        select: { id: true },
+      });
+
+    return res.status(200).json({
+      connected: Boolean(connection),
+    });
+  } catch (error) {
+    console.error("Erro ao consultar conexão Mercado Pago:", error);
+
+    return res.status(500).json({
+      message: "Não foi possível consultar a conexão.",
     });
   }
 };
